@@ -1,0 +1,10 @@
+<resources>
+    <string name="weekly_schedule">Weekly Schedule</string>
+    <string name="weekly_schedule_day_classes">%1$s’s Classes</string>
+    <string name="weekly_schedule_empty">No weekly class meetings to display.</string>
+    <string name="weekly_schedule_day_empty">No classes are scheduled for this day.</string>
+    <plurals name="weekly_schedule_class_count">
+        <item quantity="one">%d class</item>
+        <item quantity="other">%d classes</item>
+    </plurals>
+</resources>

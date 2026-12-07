@@ -1,0 +1,4 @@
+<resources>
+    <!-- Startup window color, also used when the Compose activity is recreated. -->
+    <color name="cream">#F4F1EA</color>
+</resources>
