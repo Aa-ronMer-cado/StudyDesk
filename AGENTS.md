@@ -22,9 +22,9 @@ Keep the timetable, cached assignments, checklist progress, and reminder prefere
 
 ## Code map
 
-- `app/src/main/java/com/tallyo/android/ui/student/` contains Home, Classes, Profile, and `StudentViewModel`.
-- `app/src/main/java/com/tallyo/android/ui/navigation/StudentNavigation.kt` defines the student navigation routes.
-- `app/src/main/java/com/tallyo/android/data/repository/StudentRepository.kt` loads student data. Room entities, DAOs, and migrations live in `data/local/`.
+- `app/src/main/java/com/studydesk/android/ui/student/` contains Home, Classes, Profile, and `StudentViewModel`.
+- `app/src/main/java/com/studydesk/android/ui/navigation/StudentNavigation.kt` defines the student navigation routes.
+- `app/src/main/java/com/studydesk/android/data/repository/StudentRepository.kt` loads student data. Room entities, DAOs, and migrations live in `data/local/`.
 
 ## Verification
 

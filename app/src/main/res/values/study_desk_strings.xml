@@ -43,6 +43,10 @@
     <string name="connect_to_show_classes">Connect Google Classroom to see your courses here.</string>
     <string name="classroom_settings">Classroom settings</string>
     <string name="classroom_connected">Connected</string>
+    <string name="classroom_course_confirmation_needed">Confirm which classes to track before syncing assignments.</string>
+    <string name="classroom_choose_courses">Choose classes to track</string>
+    <string name="classroom_choose_courses_description">The classes you choose supply Classroom assignments for your checklist and assignment reminders.</string>
+    <string name="classroom_save_course_selection">Save selection</string>
     <string name="classroom_disconnected">Not connected</string>
     <string name="classroom_last_sync">Last synced %1$s</string>
     <string name="classroom_offline">Offline. Your saved assignments are available.</string>

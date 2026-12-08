@@ -1,0 +1,45 @@
+package com.studydesk.android.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+internal val Maroon = Color(0xFF5F1D1E)
+internal val Burgundy = Color(0xFF681B3B)
+internal val Cream = Color(0xFFF4F1EA)
+internal val Sand = Color(0xFFEFE8DC)
+internal val Notebook = Color(0xFFFBF8F3)
+internal val CardWhite = Color.White
+internal val Line = Color(0xFFE6DED4)
+internal val Ink = Color(0xFF2D2926)
+internal val Muted = Color(0xFF536C60)
+internal val Teal = Color(0xFF458296)
+internal val Present = Color(0xFF2E7D32)
+internal val Absent = Color(0xFFB3261E)
+internal val Late = Color(0xFF9B5006)
+
+internal val DashboardBackground = Color(0xFFF2EFE9)
+internal val DashboardSand = Color(0xFFF0EADE)
+internal val DashboardNotebook = Color(0xFFFDFAF6)
+internal val DashboardLine = Color(0xFFE5E0D8)
+internal val DashboardCardLine = Color(0xFFE4E7EB)
+internal val DashboardMuted = Color(0xFF60776B)
+internal val DashboardOngoing = Color(0xFF6B4329)
+internal val DashboardOngoingBorder = Color(0xFFC79A7A)
+internal val DashboardOngoingFill = Color(0xFFF5E4D3)
+internal val DashboardUpcoming = Color(0xFF24576B)
+internal val DashboardUpcomingBorder = Color(0xFF4F8FA3)
+internal val DashboardUpcomingFill = Color(0xFFD6E9F0)
+internal val DashboardDone = Color(0xFF27553B)
+internal val DashboardDoneBorder = Color(0xFF4F8F73)
+internal val DashboardDoneFill = Color(0xFFD5E5D8)
+
+internal val WeeklyScheduleSelected = Color(0xFF692323)
+internal val WeeklyScheduleTabOutline = Color(0xFFE4DED5)
+internal val WeeklyScheduleTabText = Color(0xFF6F756F)
+internal val WeeklyScheduleCardOutline = Color(0xFFE8E4DE)
+internal val WeeklyScheduleCardTitle = Color(0xFF302C29)
+internal val WeeklyScheduleMetadata = Color(0xFF718579)
+
+internal val TeacherSessionBackground = Color(0xFFF4F1EB)
+internal val TeacherCourseContext = Color(0xFFE8E3D8)
+internal val TeacherCourseTitle = Color(0xFF6A1B3D)
+internal val TeacherCourseMetadata = Color(0xFF687F73)

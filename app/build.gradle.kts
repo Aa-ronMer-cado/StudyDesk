@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tallyo.android"
+    namespace = "com.studydesk.android"
     compileSdk = 35
 
     defaultConfig {
