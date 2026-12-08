@@ -3,6 +3,7 @@ package com.tallyo.android.ui.student.dashboard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,6 +46,8 @@ internal fun StudentDashboardScreen(
         StudentBody(Modifier.padding(padding), state, model::retry) { ready ->
             val student = ready.data.student
             val schedule = today
+            val dividerPadding = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp)
+            val dividerColor = MaterialTheme.colorScheme.outline
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 DashboardGreeting(
                     name = student?.name?.substringBefore(' '),
@@ -72,6 +75,7 @@ internal fun StudentDashboardScreen(
                 } else {
                     TodayClassDeck(schedule?.today.orEmpty(), compact = true, onSubject = onSubject)
                 }
+                HorizontalDivider(dividerPadding, color = dividerColor)
                 Column(Modifier.fillMaxWidth().padding(horizontal = ScreenGutter),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -89,6 +93,7 @@ internal fun StudentDashboardScreen(
                         StudyTaskRow(task, onOpen = { onTask(task.id) }, onChecked = { model.completeTask(task, it) })
                     }
                 }
+                HorizontalDivider(dividerPadding, color = dividerColor)
             }
         }
     }
