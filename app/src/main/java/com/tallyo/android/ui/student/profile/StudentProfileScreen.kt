@@ -4,7 +4,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tallyo.android.R
@@ -26,8 +30,12 @@ import com.tallyo.android.ui.student.dashboard.StudentViewModel
 import com.tallyo.android.ui.theme.*
 
 @Composable
-internal fun StudentProfileScreen(model: StudentViewModel) {
+internal fun StudentProfileScreen(
+    model: StudentViewModel, onConnect: () -> Unit, onCourses: () -> Unit, onReminders: () -> Unit,
+) {
     val state by model.state.collectAsStateWithLifecycle()
+    val lightMode by model.lightMode.collectAsStateWithLifecycle()
+    val useLightMode = lightMode ?: !isSystemInDarkTheme()
     val saveResult by model.saveState.collectAsStateWithLifecycle()
     val saving = saveResult == StudentProfileSave.Saving
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -78,20 +86,20 @@ internal fun StudentProfileScreen(model: StudentViewModel) {
                         Text(student.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     }
                     if (saving && !editing) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    TallyCard(Modifier.fillMaxWidth(), fill = Cream) {
+                    TallyCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
                             ProfileFact(R.drawable.profile_id, R.string.student_id, student.id)
-                            HorizontalDivider(color = Line)
+                            HorizontalDivider()
                             ProfileFact(
                                 R.drawable.profile_department, R.string.department,
                                 student.department ?: stringResource(R.string.student_not_set),
                             )
-                            HorizontalDivider(color = Line)
+                            HorizontalDivider()
                             ProfileFact(
                                 R.drawable.student_year, R.string.student_year,
                                 student.year ?: stringResource(R.string.student_not_set),
                             )
-                            HorizontalDivider(color = Line)
+                            HorizontalDivider()
                             ProfileAction(R.drawable.profile_settings, R.string.settings, enabled = !saving) { editing = true }
                         }
                     }
@@ -105,8 +113,23 @@ internal fun StudentProfileScreen(model: StudentViewModel) {
                         )
                     }
                 }
-                TallyCard(Modifier.fillMaxWidth(), fill = Cream) {
+                ClassroomStatusCard(model, ready.data.classes.isNotEmpty(), onConnect, onCourses)
+                TallyCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = TouchTarget)
+                                .toggleable(useLightMode, role = Role.Switch, onValueChange = model::setLightMode)
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MediumGap),
+                        ) {
+                            Text(stringResource(R.string.light_mode), Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium)
+                            Switch(checked = useLightMode, onCheckedChange = null)
+                        }
+                        HorizontalDivider()
+                        ProfileAction(R.drawable.dashboard_bell, R.string.notifications, onClick = onReminders)
+                        HorizontalDivider()
                         ProfileAction(R.drawable.profile_help, R.string.help_support) { helping = true }
                     }
                 }

@@ -182,6 +182,7 @@ private fun DeckCard(
     val roomOrSection = if (meeting.room.isBlank()) subject.section
         else context.roomLabel(meeting.room, withRoomPrefix = true)
     val status = item.status
+    val colors = MaterialTheme.colorScheme
     val label = when (status) {
         ClassStatus.Ongoing -> R.string.dashboard_current_class
         ClassStatus.Upcoming -> R.string.dashboard_next_class
@@ -194,12 +195,12 @@ private fun DeckCard(
     }
     TallyCard(
         modifier.fillMaxWidth().height(height),
-        fill = DashboardNotebook,
-        border = DashboardLine,
+        fill = colors.surface,
+        border = if (status == ClassStatus.Done) colors.outlineVariant else colors.primary,
         elevation = 4.dp,
         onClick = onClick,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp).background(DashboardSand)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp).background(colors.primaryContainer)) {
             val rings = (maxWidth / 20.dp).toInt().coerceIn(10, 24)
             Row(
                 Modifier.fillMaxSize().padding(start = 4.dp, end = 10.dp),
@@ -210,7 +211,7 @@ private fun DeckCard(
                     Art(ring, Modifier.size(6.4.dp, 16.dp))
                 }
             }
-            HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = DashboardCardLine)
+            HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = colors.outlineVariant)
         }
         Row(
             Modifier.fillMaxWidth().padding(start = 21.dp, end = 15.dp, top = 6.dp, bottom = 8.dp),
@@ -219,23 +220,23 @@ private fun DeckCard(
             Column(Modifier.weight(1f).padding(top = 7.dp)) {
                 Text(
                     stringResource(label).uppercase(Locale.getDefault()),
-                    color = Maroon, style = MaterialTheme.typography.labelSmall,
+                    color = colors.primary, style = MaterialTheme.typography.labelSmall,
                     fontSize = 11.sp, letterSpacing = 0.7.sp, fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(9.dp))
                 Text(
                     dashboardCourseTitle(subject.code, subject.name),
-                    color = Ink, style = MaterialTheme.typography.headlineSmall,
+                    color = colors.onSurface, style = MaterialTheme.typography.headlineSmall,
                     fontSize = 23.sp, lineHeight = 26.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     context.times(meeting.startsAt, meeting.endsAt),
-                    color = DashboardMuted, style = MaterialTheme.typography.bodySmall, fontSize = 14.sp,
+                    color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, fontSize = 14.sp,
                 )
                 Text(
                     roomOrSection,
-                    color = DashboardMuted, style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 )
             }
             DeckIllustration(status)
@@ -251,7 +252,7 @@ private fun DeckIllustration(status: ClassStatus) {
         ClassStatus.Done -> Chip(R.string.done, DashboardDone, DashboardDoneBorder, DashboardDoneFill)
     }
     Box(Modifier.width(116.dp).heightIn(min = 123.dp), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.size(116.dp).background(DashboardBackground, CircleShape))
+        Box(Modifier.size(116.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape))
         val ongoing = status == ClassStatus.Ongoing
         Art(
             if (ongoing) R.drawable.dashboard_book_open else R.drawable.dashboard_book_closed,

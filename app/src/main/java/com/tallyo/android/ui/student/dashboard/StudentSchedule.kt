@@ -8,7 +8,7 @@ import com.tallyo.android.ui.components.todaysClasses
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import java.time.LocalDateTime
-import java.time.ZoneId
+import com.tallyo.android.reminders.CampusTimeZone
 import java.time.temporal.ChronoUnit
 
 internal data class StudentSchedule(
@@ -26,8 +26,6 @@ internal fun StudentData.classMeetings(): List<ScheduledClass> {
 
 internal fun studentSchedule(weekly: List<ScheduledClass>, now: LocalDateTime): StudentSchedule =
     StudentSchedule(now, weekly, todaysClasses(weekly, now))
-
-private val CampusTimeZone = ZoneId.of("Asia/Manila")
 
 // Weekly meetings follow campus time.
 internal fun currentTime() = flow {

@@ -49,14 +49,14 @@ internal fun ScreenHeader(
         }
         maxOf(HeaderHeight, textHeight + contentPadding.calculateTopPadding() + contentPadding.calculateBottomPadding())
     }
-    Surface(color = Maroon, contentColor = Cream) {
+    Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = minHeight).padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Art(R.drawable.arrow_back, Modifier.size(20.dp), stringResource(R.string.back))
+                    Icon(painterResource(R.drawable.arrow_back), stringResource(R.string.back), Modifier.size(20.dp))
                 }
             }
             if (leading != null) {
@@ -106,7 +106,7 @@ internal fun ProfileAvatar(
         Spacer(Modifier.size(size))
         return
     }
-    val modifier = Modifier.size(size).clip(CircleShape).background(Sand)
+    val modifier = Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
     if (image != null) {
         Image(
             remember(image) { image.asImageBitmap() },
@@ -124,14 +124,14 @@ internal fun ProfileAvatar(
 @Composable
 internal fun TallyCard(
     modifier: Modifier = Modifier,
-    fill: Color = CardWhite,
-    border: Color = Line,
+    fill: Color = MaterialTheme.colorScheme.surface,
+    border: Color = MaterialTheme.colorScheme.outlineVariant,
     onClick: (() -> Unit)? = null,
     elevation: Dp = 1.dp,
     shape: Shape = CardDefaults.shape,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = CardDefaults.cardColors(containerColor = fill, contentColor = Ink)
+    val colors = CardDefaults.cardColors(containerColor = fill, contentColor = MaterialTheme.colorScheme.onSurface)
     val cardElevation = CardDefaults.cardElevation(defaultElevation = elevation)
     val stroke = BorderStroke(1.dp, border)
     if (onClick == null) {
@@ -142,7 +142,7 @@ internal fun TallyCard(
 }
 
 @Composable
-internal fun Caption(text: String, modifier: Modifier = Modifier, color: Color = Muted) {
+internal fun Caption(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, modifier, color = color, style = MaterialTheme.typography.bodySmall)
 }
 

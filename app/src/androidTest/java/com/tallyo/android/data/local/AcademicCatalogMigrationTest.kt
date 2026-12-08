@@ -19,22 +19,35 @@ class AcademicCatalogMigrationTest {
 
     @Test
     fun upgradesExistingSchemasAndPreservesStudentData() = runBlocking {
-        for (version in 1..6) {
+        for (version in 1..7) {
             val name = "academic-migration-$version-${UUID.randomUUID()}.db"
             try {
                 createLegacyDatabase(name, version)
                 val database = Room.databaseBuilder(context, TallyDatabase::class.java, name)
                     .addMigrations(StudentProfileMigration, DailyScheduleMigration, AcademicCatalogMigration,
-                        AttendancePersistenceMigration, OfflineAttendanceMigration)
+                        AttendancePersistenceMigration, OfflineAttendanceMigration, StudyDeskMigration,
+                        OptionalTaskSubjectMigration)
                     .build()
                 try {
-                    database.seedAcademicCatalog()
+                    database.academicCatalogDao().insertStudent(defaultStudent)
                     val students = database.studentDao()
                     assertEquals("Legacy Student", students.observeStudent("legacy-student").first()?.name)
-                    assertEquals(7, students.observeClasses(DefaultStudentId).first().size)
-                    val meetings = database.academicCatalogDao().observeStudentMeetings(DefaultStudentId).first()
-                    assertEquals(14, meetings.size)
-                    assertEquals(2, meetings.count { it.subjectId == MobileComputingClassId })
+                    assertEquals(emptyList<Subject>(), students.observeClasses(DefaultStudentId).first())
+                    assertEquals(listOf("Legacy Subject"), students.observeClasses("legacy-student").first().map { it.name })
+                    val meetings = database.academicCatalogDao().observeStudentMeetings("legacy-student").first()
+                    assertEquals(if (version >= 4) listOf(1L) else emptyList<Long>(), meetings.map { it.subjectId })
+                    if (version == 7) {
+                        val task = database.studyTaskDao().observeTasks(null).first().single()
+                        assertEquals("Saved task", task.title)
+                        assertEquals(1L, task.subjectId)
+                        assertEquals(true, task.completed)
+                    }
+                    database.openHelper.readableDatabase.query(
+                        "SELECT status FROM attendance_records WHERE studentId = 'legacy-student'",
+                    ).use { rows ->
+                        check(rows.moveToFirst())
+                        assertEquals("PRESENT", rows.getString(0))
+                    }
                 } finally {
                     database.close()
                 }
@@ -79,6 +92,18 @@ class AcademicCatalogMigrationTest {
             database.execSQL("INSERT INTO enrollments (subjectId, studentId) VALUES (1, 'legacy-student')")
             database.execSQL("INSERT INTO attendance_sessions (id, subjectId, day, startsAt, endsAt) VALUES (1, 1, 1, 420, 510)")
             database.execSQL("INSERT INTO attendance_records (sessionId, subjectId, studentId, status) VALUES (1, 1, 'legacy-student', 'PRESENT')")
+            if (version >= 4) {
+                database.execSQL("INSERT INTO weekly_class_meetings VALUES (1, 1, 420, 510, '101')")
+            }
+            if (version == 7) {
+                database.execSQL("""
+                    INSERT INTO subjects (id, code, name, section, weekday, startsAt, endsAt, predefined)
+                    VALUES (10001, 'DEMO', 'Built-in subject', '', 2, 420, 510, 1)
+                """.trimIndent())
+                database.execSQL("INSERT INTO enrollments VALUES (10001, 'legacy-student')")
+                database.execSQL("INSERT INTO weekly_class_meetings VALUES (10001, 2, 420, 510, '102')")
+                database.execSQL("INSERT INTO personal_tasks (id, title, subjectId, completed) VALUES ('saved', 'Saved task', 1, 1)")
+            }
             database.version = version
         }
     }

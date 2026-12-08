@@ -1,4 +1,5 @@
 <resources>
     <!-- Startup window color, also used when the Compose activity is recreated. -->
-    <color name="cream">#F4F1EA</color>
+    <color name="startup_background">#EDF4FC</color>
+    <bool name="startup_light_status_bar">true</bool>
 </resources>

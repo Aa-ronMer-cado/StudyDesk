@@ -58,18 +58,19 @@ internal val OfflineAttendanceMigration = object : Migration(5, 6) {
 }
 
 @Database(
-    // Keep the v6 on-device schema so older installs retain profiles, photos, and timetable data.
     entities = [
         TeacherProfile::class, Subject::class, Student::class, Enrollment::class,
         AttendanceSession::class, AttendanceRecord::class, ClassSchedule::class,
         WeeklyClassMeeting::class, CloudAttendanceRow::class,
         TeacherAttendanceCache::class, AttendanceOperation::class, OfflineAttendanceEntry::class,
+        PersonalTask::class, ClassroomCourse::class, ClassroomLink::class, ClassroomWork::class,
     ],
-    version = 6,
+    version = 8,
 )
 abstract class TallyDatabase : RoomDatabase() {
     abstract fun studentDao(): StudentDao
     abstract fun academicCatalogDao(): AcademicCatalogDao
+    abstract fun studyTaskDao(): StudyTaskDao
 
     companion object {
         @Volatile private var instance: TallyDatabase? = null
@@ -79,7 +80,7 @@ abstract class TallyDatabase : RoomDatabase() {
                 context.applicationContext, TallyDatabase::class.java, "tally-o.db",
             ).addMigrations(
                 StudentProfileMigration, DailyScheduleMigration, AcademicCatalogMigration, AttendancePersistenceMigration,
-                OfflineAttendanceMigration,
+                OfflineAttendanceMigration, StudyDeskMigration, OptionalTaskSubjectMigration,
             ).build().also { instance = it }
         }
     }

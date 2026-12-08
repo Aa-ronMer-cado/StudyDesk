@@ -12,7 +12,7 @@ interface StudentDao {
     @Query("""
         SELECT subjects.* FROM subjects
         JOIN enrollments ON enrollments.subjectId = subjects.id
-        WHERE enrollments.studentId = :studentId AND subjects.predefined = 1
+        WHERE enrollments.studentId = :studentId AND subjects.predefined = 0
         ORDER BY subjects.weekday, subjects.startsAt, subjects.code
     """)
     fun observeClasses(studentId: String): Flow<List<Subject>>

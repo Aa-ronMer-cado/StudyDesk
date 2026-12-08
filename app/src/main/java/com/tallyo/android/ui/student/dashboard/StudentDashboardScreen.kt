@@ -1,6 +1,9 @@
 package com.tallyo.android.ui.student.dashboard
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,44 +19,46 @@ import com.tallyo.android.R
 import com.tallyo.android.ui.components.Caption
 import com.tallyo.android.ui.components.DashboardGreeting
 import com.tallyo.android.ui.components.DashboardHeading
-import com.tallyo.android.ui.components.DashboardHomeContent
 import com.tallyo.android.ui.components.TodayClassDeck
-import com.tallyo.android.ui.student.StudentAvatar
 import com.tallyo.android.ui.student.StudentBody
 import com.tallyo.android.ui.student.StudentBrandHeader
-import com.tallyo.android.ui.theme.DashboardBackground
+import com.tallyo.android.ui.student.checklist.StudyTaskRow
 import com.tallyo.android.ui.theme.DashboardText
-import com.tallyo.android.ui.theme.Maroon
 import com.tallyo.android.ui.theme.ScreenGutter
 
 @Composable
-internal fun StudentDashboardScreen(model: StudentViewModel, onClasses: () -> Unit) {
+internal fun StudentDashboardScreen(
+    model: StudentViewModel,
+    onClasses: () -> Unit,
+    onChecklist: () -> Unit,
+    onReminders: () -> Unit,
+    onSubject: (Long) -> Unit,
+    onTask: (String) -> Unit,
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val today by model.schedule.collectAsStateWithLifecycle()
+    val tasks by model.tasks.collectAsStateWithLifecycle()
     Scaffold(
-        containerColor = DashboardBackground,
-        topBar = { StudentBrandHeader() },
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { StudentBrandHeader(onReminders) },
     ) { padding ->
         StudentBody(Modifier.padding(padding), state, model::retry) { ready ->
             val student = ready.data.student
             val schedule = today
-            DashboardHomeContent(onClasses) { compact ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 DashboardGreeting(
                     name = student?.name?.substringBefore(' '),
                     hour = schedule?.now?.hour,
                     classCount = schedule?.today?.size?.takeIf { student != null },
-                    compact = compact,
-                ) {
-                    StudentAvatar(model, if (compact) 80.dp else 120.dp, R.drawable.dashboard_student_avatar)
-                }
-                val headingPadding = if (compact) 0.dp else 5.dp
+                    compact = true,
+                ) {}
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 14.dp, end = 26.dp, top = headingPadding, bottom = headingPadding),
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenGutter),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DashboardHeading(stringResource(R.string.student_today_classes), Modifier.weight(1f))
                     TextButton(onClick = onClasses) {
-                        Text(stringResource(R.string.view_all), color = Maroon, style = DashboardText, fontSize = 12.sp)
+                        Text(stringResource(R.string.view_all), style = DashboardText, fontSize = 12.sp)
                     }
                 }
                 val message = when {
@@ -65,9 +70,25 @@ internal fun StudentDashboardScreen(model: StudentViewModel, onClasses: () -> Un
                 if (message != null) {
                     Caption(stringResource(message), Modifier.padding(horizontal = ScreenGutter, vertical = 16.dp))
                 } else {
-                    TodayClassDeck(schedule?.today.orEmpty(), compact = compact)
+                    TodayClassDeck(schedule?.today.orEmpty(), compact = true, onSubject = onSubject)
                 }
-
+                Column(Modifier.fillMaxWidth().padding(horizontal = ScreenGutter),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        DashboardHeading(stringResource(R.string.upcoming_deadlines), Modifier.weight(1f))
+                        TextButton(onChecklist) {
+                            Text(stringResource(R.string.view_all), style = DashboardText, fontSize = 12.sp)
+                        }
+                    }
+                    val now = System.currentTimeMillis()
+                    val upcoming = tasks.filter { !it.completed && (it.dueAt ?: 0L) >= now }.take(4)
+                    if (upcoming.isEmpty()) {
+                        Text(stringResource(R.string.no_upcoming_deadlines), style = MaterialTheme.typography.bodySmall)
+                    }
+                    upcoming.forEach { task ->
+                        StudyTaskRow(task, onOpen = { onTask(task.id) }, onChecked = { model.completeTask(task, it) })
+                    }
+                }
             }
         }
     }

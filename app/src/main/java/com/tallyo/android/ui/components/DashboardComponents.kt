@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -59,13 +61,14 @@ internal fun DashboardBrandHeader(onNotifications: () -> Unit) {
     Box(Modifier.padding(top = 10.dp)) {
         ScreenHeader(
             title = stringResource(R.string.app_name),
-            leading = { Art(R.drawable.dashboard_logo, Modifier.size(58.dp)) },
+            leading = { Icon(painterResource(R.drawable.study_notification_icon), null, Modifier.size(27.dp),
+                tint = MaterialTheme.colorScheme.primary) },
             trailing = {
                 IconButton(onClick = onNotifications) {
-                    Art(R.drawable.dashboard_bell, Modifier.size(20.dp), stringResource(R.string.notifications))
+                    Icon(painterResource(R.drawable.dashboard_bell), stringResource(R.string.notifications), Modifier.size(20.dp))
                 }
             },
-            wordmarkStyle = Wordmark.copy(fontSize = 27.sp),
+            wordmarkStyle = MaterialTheme.typography.titleLarge,
             contentPadding = PaddingValues(start = 12.dp),
         )
     }
@@ -104,7 +107,7 @@ internal fun DashboardGreeting(
                 teacher -> stringResource(R.string.teacher)
                 else -> stringResource(R.string.student_dashboard)
             }
-            Text(title, color = if (teacher) Color.Black else Ink,
+            Text(title, color = MaterialTheme.colorScheme.onBackground,
                 style = DashboardText,
                 fontSize = if (teacher) 18.sp else 20.sp,
                 lineHeight = if (teacher) 22.sp else 25.sp,
@@ -112,7 +115,7 @@ internal fun DashboardGreeting(
             if (classCount != null) {
                 Text(
                     pluralStringResource(R.plurals.student_classes_today, classCount, classCount),
-                    color = Ink, fontSize = if (teacher) 10.sp else 12.sp,
+                    color = MaterialTheme.colorScheme.onBackground, fontSize = if (teacher) 10.sp else 12.sp,
                     style = DashboardText, fontWeight = FontWeight.ExtraLight, lineHeight = 15.sp,
                 )
             }
@@ -123,7 +126,7 @@ internal fun DashboardGreeting(
 @Composable
 internal fun DashboardHeading(title: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Text(
-        title, modifier.semantics { heading() }, color = Color.Black, style = DashboardText,
+        title, modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onBackground, style = DashboardText,
         fontWeight = FontWeight.ExtraBold, fontSize = if (small) 13.sp else 19.sp,
         lineHeight = if (small) 16.sp else 23.sp,
     )

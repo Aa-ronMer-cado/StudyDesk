@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,13 +20,7 @@ import com.tallyo.android.ui.student.dashboard.StudentViewModel
 import com.tallyo.android.ui.theme.ScreenGutter
 
 @Composable
-internal fun StudentBrandHeader() {
-    var notifications by rememberSaveable { mutableStateOf(false) }
-    DashboardBrandHeader { notifications = true }
-    if (notifications) {
-        StudentMessage(R.string.notifications, R.string.student_notifications_empty) { notifications = false }
-    }
-}
+internal fun StudentBrandHeader(onReminders: () -> Unit) = DashboardBrandHeader(onReminders)
 
 @Composable
 internal fun StudentMessage(title: Int, message: Int, onDismiss: () -> Unit) {

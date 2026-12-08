@@ -1,7 +1,7 @@
 <resources>
     <string name="online_class_room">Online Class</string>
     <string name="daily_schedule">Daily</string>
-    <string name="app_name">GSched</string>
+    <string name="app_name">StudyDesk</string>
     <string name="student_dashboard">Student Dashboard</string>
     <string name="student_today_classes">Today’s Classes</string>
     <string name="dashboard_weekly_schedule">Your Weekly Schedule</string>

@@ -1,8 +1,8 @@
 <resources>
     <!-- Android applies this window theme before MainActivity starts Compose. -->
     <style name="Theme.TallyO" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/cream</item>
-        <item name="android:colorBackground">@color/cream</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/startup_background</item>
+        <item name="android:colorBackground">@color/startup_background</item>
+        <item name="android:windowLightStatusBar">@bool/startup_light_status_bar</item>
     </style>
 </resources>

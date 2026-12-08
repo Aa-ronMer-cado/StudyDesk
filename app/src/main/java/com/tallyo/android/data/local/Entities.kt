@@ -35,6 +35,7 @@ data class Subject(
     val teacherId: Long? = null,
     val testRole: String? = null,
     @ColumnInfo(defaultValue = "0") val predefined: Boolean = false,
+    val meetUrl: String? = null,
 )
 
 @Entity(

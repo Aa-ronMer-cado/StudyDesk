@@ -25,9 +25,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.tallyo.android.R
-import com.tallyo.android.ui.theme.CardWhite
-import com.tallyo.android.ui.theme.Ink
-import com.tallyo.android.ui.theme.Maroon
 import com.tallyo.android.ui.theme.MediumGap
 import com.tallyo.android.ui.theme.TouchTarget
 
@@ -50,10 +47,11 @@ internal fun ProfilePhotoButton(
         if (showBadge) {
             Surface(
                 modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
-                shape = CircleShape, color = CardWhite, shadowElevation = 2.dp,
+                shape = CircleShape, color = MaterialTheme.colorScheme.primary, shadowElevation = 2.dp,
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.profile_camera), null, Modifier.size(24.dp), tint = Ink)
+                    Icon(painterResource(R.drawable.profile_camera), null, Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -67,7 +65,7 @@ internal fun ProfileFact(icon: Int, label: Int, value: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MediumGap),
     ) {
-        Art(icon, Modifier.size(22.dp))
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column {
             Caption(stringResource(label))
             Text(value, style = MaterialTheme.typography.titleSmall)
@@ -88,11 +86,12 @@ internal fun ProfileAction(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MediumGap),
     ) {
-        Art(icon, Modifier.size(22.dp))
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             stringResource(label), Modifier.weight(1f),
-            color = if (chevron) Ink else Maroon, style = MaterialTheme.typography.bodyMedium,
+            color = if (chevron) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodyMedium,
         )
-        if (chevron) Art(R.drawable.chevron_right, Modifier.size(16.dp))
+        if (chevron) Icon(painterResource(R.drawable.chevron_right), null, Modifier.size(16.dp))
     }
 }

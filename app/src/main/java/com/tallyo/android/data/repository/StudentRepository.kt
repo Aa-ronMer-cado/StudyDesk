@@ -9,15 +9,13 @@ import com.tallyo.android.data.local.Student
 import com.tallyo.android.data.local.Subject
 import com.tallyo.android.data.local.TallyDatabase
 import com.tallyo.android.data.local.WeeklyMeeting
-import com.tallyo.android.data.local.academicSubjectIds
-import com.tallyo.android.data.local.seedAcademicCatalog
+import com.tallyo.android.data.local.defaultStudent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -42,11 +40,11 @@ internal class StudentRepository(
     }
 
     val data = flow {
-        database.seedAcademicCatalog()
+        database.academicCatalogDao().insertStudent(defaultStudent)
         val id = studentId()
         emitAll(combine(
             dao.observeStudent(id),
-            dao.observeClasses(id).map { classes -> classes.filter { it.id in academicSubjectIds } },
+            dao.observeClasses(id),
             database.academicCatalogDao().observeStudentMeetings(id),
             ::StudentData,
         ))

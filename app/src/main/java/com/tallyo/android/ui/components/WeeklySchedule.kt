@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -69,7 +70,7 @@ internal fun WeeklyScheduleScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { ScreenHeader(stringResource(R.string.classes), name, onBack) },
         content = content,
     )
@@ -81,6 +82,7 @@ internal fun WeeklySchedule(
     emptyMessage: String,
     onSubject: ((Long) -> Unit)? = null,
     subjectContent: (@Composable (ScheduledClass) -> Unit)? = null,
+    footer: LazyListScope.() -> Unit = {},
     metadata: @Composable (ScheduledClass) -> String,
 ) {
     var selectedDay by rememberSaveable { mutableStateOf(DayOfWeek.MONDAY) }
@@ -102,7 +104,7 @@ internal fun WeeklySchedule(
                 Text(
                     stringResource(R.string.weekly_schedule),
                     Modifier.semantics { heading() },
-                    color = Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 20.sp,
                     lineHeight = 30.sp,
@@ -121,13 +123,13 @@ internal fun WeeklySchedule(
                 Text(
                     stringResource(R.string.weekly_schedule_day_classes, selectedDay.displayDay()),
                     Modifier.weight(1f).semantics { heading() },
-                    color = Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 16.sp,
                 )
                 Text(
                     pluralStringResource(R.plurals.weekly_schedule_class_count, dayMeetings.size, dayMeetings.size),
-                    color = WeeklyScheduleMetadata,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = WeeklyScheduleLabel,
                     fontSize = 11.sp,
                 )
@@ -137,7 +139,7 @@ internal fun WeeklySchedule(
             item(key = "schedule-empty") {
                 Text(
                     if (meetings.isEmpty()) emptyMessage else stringResource(R.string.weekly_schedule_day_empty),
-                    color = WeeklyScheduleMetadata,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = WeeklyScheduleLabel,
                     fontSize = 13.sp,
                 )
@@ -151,6 +153,7 @@ internal fun WeeklySchedule(
                 content = { subjectContent?.invoke(scheduled) },
             )
         }
+        footer()
     }
 }
 
@@ -167,17 +170,18 @@ private fun WeekdaySelector(selectedDay: DayOfWeek, onSelect: (DayOfWeek) -> Uni
         ) {
             days.forEach { day ->
                 val selected = day == selectedDay
+                val colors = MaterialTheme.colorScheme
                 Box(
                     modifier = Modifier.width(tabWidth).heightIn(min = 48.dp).clip(ScheduleShape)
-                        .background(if (selected) WeeklyScheduleSelected else CardWhite)
-                        .border(1.dp, if (selected) WeeklyScheduleSelected else WeeklyScheduleTabOutline, ScheduleShape)
+                        .background(if (selected) colors.primary else colors.surface)
+                        .border(1.dp, if (selected) colors.primary else colors.outlineVariant, ScheduleShape)
                         .selectable(selected, role = Role.Tab, onClick = { onSelect(day) })
                         .semantics { contentDescription = day.displayDay() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         day.getDisplayName(TextStyle.SHORT, locale).uppercase(locale),
-                        color = if (selected) Color.White else WeeklyScheduleTabText,
+                        color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
                         style = WeeklyScheduleLabel,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center,
@@ -195,7 +199,7 @@ private fun WeeklyScheduleCard(
     TallyCard(
         modifier = Modifier.fillMaxWidth()
             .shadow(2.dp, ScheduleShape, ambientColor = ScheduleShadow, spotColor = ScheduleShadow),
-        border = WeeklyScheduleCardOutline,
+        border = MaterialTheme.colorScheme.outlineVariant,
         onClick = onClick,
         elevation = 0.dp,
         shape = ScheduleShape,
@@ -204,8 +208,8 @@ private fun WeeklyScheduleCard(
             Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(horizontal = 17.dp, vertical = 15.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
         ) {
-            Text(title, color = WeeklyScheduleCardTitle, style = MaterialTheme.typography.titleLarge, lineHeight = 27.sp)
-            Text(subtitle, color = WeeklyScheduleMetadata, style = WeeklyScheduleLabel, fontSize = 13.sp, lineHeight = 16.sp)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, lineHeight = 27.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = WeeklyScheduleLabel, fontSize = 13.sp, lineHeight = 16.sp)
             content()
         }
     }

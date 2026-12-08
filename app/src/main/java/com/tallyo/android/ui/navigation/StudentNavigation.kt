@@ -12,15 +12,26 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.tallyo.android.R
 import com.tallyo.android.ui.student.classes.StudentClassesScreen
+import com.tallyo.android.ui.student.classes.ClassDetailsScreen
+import com.tallyo.android.ui.student.checklist.ChecklistScreen
+import com.tallyo.android.ui.student.checklist.TaskDetailsScreen
 import com.tallyo.android.ui.student.dashboard.StudentDashboardScreen
 import com.tallyo.android.ui.student.dashboard.StudentViewModel
 import com.tallyo.android.ui.student.profile.StudentProfileScreen
+import com.tallyo.android.ui.student.profile.CourseLinksScreen
+import com.tallyo.android.ui.student.profile.ReminderSettingsScreen
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
 @Serializable internal data object StudentFlow
 @Serializable internal data object StudentDashboard
 @Serializable internal data object StudentClasses
 @Serializable internal data object StudentProfile
+@Serializable internal data object StudentChecklist
+@Serializable internal data object StudentReminders
+@Serializable internal data object StudentCourseLinks
+@Serializable internal data class StudentClassDetails(val id: Long)
+@Serializable internal data class StudentTaskDetails(val id: String)
 
 internal enum class StudentTab(
     override val title: Int,
@@ -29,6 +40,7 @@ internal enum class StudentTab(
 ) : RoleTab {
     HOME(R.string.home, R.drawable.dashboard_home, StudentDashboard),
     CLASSES(R.string.classes, R.drawable.dashboard_classes, StudentClasses),
+    CHECKLIST(R.string.checklist, R.drawable.study_checklist_icon, StudentChecklist),
     PROFILE(R.string.profile, R.drawable.dashboard_profile, StudentProfile),
 }
 
@@ -48,7 +60,12 @@ private fun NavDestination.isInStudentFlow() = hierarchy.any { it.hasRoute<Stude
 internal fun NavGraphBuilder.studentNavigation(
     navigator: NavHostController,
     model: StudentViewModel,
+    onConnect: () -> Unit,
 ) {
+    val back: () -> Unit = { navigator.popBackStack() }
+    val onSubject: (Long) -> Unit = { navigator.navigate(StudentClassDetails(it)) }
+    val onTask: (String) -> Unit = { navigator.navigate(StudentTaskDetails(it)) }
+    val onReminders: () -> Unit = { navigator.navigate(StudentReminders) }
     navigation<StudentFlow>(
         startDestination = StudentDashboard,
         enterTransition = {
@@ -62,11 +79,26 @@ internal fun NavGraphBuilder.studentNavigation(
             StudentDashboardScreen(
                 model,
                 onClasses = { navigator.openStudentTab(StudentTab.CLASSES) },
+                onChecklist = { navigator.openStudentTab(StudentTab.CHECKLIST) },
+                onReminders = onReminders,
+                onSubject = onSubject,
+                onTask = onTask,
             )
         }
         composable<StudentClasses> {
-            StudentClassesScreen(model) { navigator.popBackStack() }
+            StudentClassesScreen(model, back, onSubject) { navigator.openStudentTab(StudentTab.PROFILE) }
         }
-        composable<StudentProfile> { StudentProfileScreen(model) }
+        composable<StudentChecklist> { ChecklistScreen(model, onTask) }
+        composable<StudentProfile> {
+            StudentProfileScreen(model, onConnect, onCourses = { navigator.navigate(StudentCourseLinks) }, onReminders)
+        }
+        composable<StudentClassDetails> {
+            ClassDetailsScreen(model, it.toRoute<StudentClassDetails>().id, back)
+        }
+        composable<StudentTaskDetails> {
+            TaskDetailsScreen(model, it.toRoute<StudentTaskDetails>().id, back)
+        }
+        composable<StudentCourseLinks> { CourseLinksScreen(model, back) }
+        composable<StudentReminders> { ReminderSettingsScreen(model, back) }
     }
 }
