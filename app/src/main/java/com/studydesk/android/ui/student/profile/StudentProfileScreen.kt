@@ -3,6 +3,7 @@ package com.studydesk.android.ui.student.profile
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,77 +64,80 @@ internal fun StudentProfileScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            ScreenHeader(
-                title = stringResource(R.string.profile),
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbars) },
-    ) { padding ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbars) }) { padding ->
         StudentBody(Modifier.padding(padding), state, model::retry) { ready ->
             val student = ready.data.student
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenGutter),
-                verticalArrangement = Arrangement.spacedBy(SectionGap),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             ) {
-                if (student == null) {
-                    Text(stringResource(R.string.student_account_profile_unavailable))
-                } else {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.fillMaxWidth().background(studyHeroGlow()).padding(horizontal = ScreenGutter, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (student != null) {
                         ProfilePhotoButton(
                             enabled = !saving,
                             showBadge = true,
                             onClick = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
                         ) { StudentAvatar(model, ProfilePhotoSize) }
-                        Text(student.name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                     }
-                    if (saving && !editing) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    TallyCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
-                            ProfileFact(R.drawable.profile_id, R.string.student_id, student.id)
-                            HorizontalDivider()
-                            ProfileFact(
-                                R.drawable.profile_department, R.string.department,
-                                student.department ?: stringResource(R.string.student_not_set),
-                            )
-                            HorizontalDivider()
-                            ProfileFact(
-                                R.drawable.student_year, R.string.student_year,
-                                student.year ?: stringResource(R.string.student_not_set),
-                            )
-                            HorizontalDivider()
-                            ProfileAction(R.drawable.profile_settings, R.string.settings, enabled = !saving) { editing = true }
-                        }
-                    }
-                    if (editing) {
-                        StudentProfileEditor(
-                            student, saveResult, onSave = model::saveProfile,
-                            onDismiss = {
-                                model.acknowledgeSave()
-                                editing = false
-                            },
-                        )
-                    }
+                    Text(
+                        student?.name ?: stringResource(R.string.profile), Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center,
+                    )
+                    if (student == null) StudyMuted(stringResource(R.string.student_account_profile_unavailable))
                 }
-                ClassroomStatusCard(model, ready.data.classes.isNotEmpty(), onConnect, onCourses, onSelectCourses)
-                TallyCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = TouchTarget)
-                                .toggleable(useLightMode, role = Role.Switch, onValueChange = model::setLightMode)
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MediumGap),
-                        ) {
-                            Text(stringResource(R.string.light_mode), Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodyMedium)
-                            Switch(checked = useLightMode, onCheckedChange = null)
+                Column(
+                    Modifier.fillMaxWidth().padding(start = ScreenGutter, end = ScreenGutter, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    if (saving && !editing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (student != null) {
+                        StudyCard {
+                            Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
+                                ProfileFact(R.drawable.profile_id, R.string.student_id, student.id)
+                                HorizontalDivider()
+                                ProfileFact(
+                                    R.drawable.profile_department, R.string.department,
+                                    student.department ?: stringResource(R.string.student_not_set),
+                                )
+                                HorizontalDivider()
+                                ProfileFact(
+                                    R.drawable.student_year, R.string.student_year,
+                                    student.year ?: stringResource(R.string.student_not_set),
+                                )
+                                HorizontalDivider()
+                                ProfileAction(R.drawable.profile_settings, R.string.settings, enabled = !saving) {
+                                    editing = true
+                                }
+                            }
                         }
-                        HorizontalDivider()
-                        ProfileAction(R.drawable.dashboard_bell, R.string.notifications, onClick = onReminders)
-                        HorizontalDivider()
-                        ProfileAction(R.drawable.profile_help, R.string.help_support) { helping = true }
+                        if (editing) {
+                            StudentProfileEditor(
+                                student, saveResult, onSave = model::saveProfile,
+                                onDismiss = {
+                                    model.acknowledgeSave()
+                                    editing = false
+                                },
+                            )
+                        }
+                    }
+                    ClassroomStatusCard(model, ready.data.classes.isNotEmpty(), onConnect, onCourses, onSelectCourses)
+                    StudyCard {
+                        Column(Modifier.padding(horizontal = ScreenGutter, vertical = SmallGap)) {
+                            StudyRow(
+                                stringResource(R.string.light_mode),
+                                Modifier.toggleable(useLightMode, role = Role.Switch, onValueChange = model::setLightMode)
+                                    .padding(vertical = 6.dp),
+                                leading = { StudyIcon(R.drawable.study_light_mode_icon) },
+                                trailing = { Switch(checked = useLightMode, onCheckedChange = null) },
+                            )
+                            HorizontalDivider()
+                            ProfileAction(R.drawable.dashboard_bell, R.string.notifications, onClick = onReminders)
+                            HorizontalDivider()
+                            ProfileAction(R.drawable.profile_help, R.string.help_support) { helping = true }
+                        }
                     }
                 }
             }

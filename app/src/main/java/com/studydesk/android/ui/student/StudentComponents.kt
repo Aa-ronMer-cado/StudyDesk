@@ -20,9 +20,6 @@ import com.studydesk.android.ui.student.dashboard.StudentViewModel
 import com.studydesk.android.ui.theme.ScreenGutter
 
 @Composable
-internal fun StudentBrandHeader(onReminders: () -> Unit) = DashboardBrandHeader(onReminders)
-
-@Composable
 internal fun StudentMessage(title: Int, message: Int, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -36,7 +33,7 @@ internal fun StudentMessage(title: Int, message: Int, onDismiss: () -> Unit) {
 internal fun StudentAvatar(model: StudentViewModel, size: Dp, @DrawableRes fallback: Int? = null) {
     val photo by model.photo.collectAsStateWithLifecycle()
     val image = photo
-    ProfileAvatar(image?.bitmap, image != null, size, stringResource(R.string.student_profile_picture), fallback)
+    ProfileAvatar(image?.bitmap, true, size, stringResource(R.string.student_profile_picture), fallback)
 }
 
 @Composable

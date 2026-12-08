@@ -1,14 +1,7 @@
 package com.studydesk.android.ui.components
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.studydesk.android.R
 import com.studydesk.android.data.local.Subject
 import com.studydesk.android.data.local.WeeklyMeeting
-import com.studydesk.android.ui.theme.Late
-import com.studydesk.android.ui.theme.Muted
-import com.studydesk.android.ui.theme.Present
-import com.studydesk.android.ui.theme.Sand
 import java.time.LocalDateTime
 
 data class ScheduledClass(val subject: Subject, val meeting: WeeklyMeeting) {
@@ -31,13 +24,4 @@ internal fun todaysClasses(classes: List<ScheduledClass>, now: LocalDateTime): L
             TodayClass(scheduled, status)
         }
         .sortedWith(compareBy({ it.status }, { it.scheduled.meeting.startsAt }, { it.scheduled.subject.code }))
-}
-
-@Composable
-internal fun ClassStatusPill(status: ClassStatus) {
-    when (status) {
-        ClassStatus.Ongoing -> StatusPill(stringResource(R.string.student_ongoing), Late)
-        ClassStatus.Upcoming -> StatusPill(stringResource(R.string.student_upcoming), Muted, Sand)
-        ClassStatus.Done -> StatusPill(stringResource(R.string.done), Present)
-    }
 }

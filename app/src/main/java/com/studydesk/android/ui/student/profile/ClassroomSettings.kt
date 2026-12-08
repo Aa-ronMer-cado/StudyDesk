@@ -21,12 +21,14 @@ import com.studydesk.android.R
 import com.studydesk.android.data.classroom.ClassroomIssue
 import com.studydesk.android.data.local.LinkedCourse
 import com.studydesk.android.data.local.Subject
-import com.studydesk.android.ui.components.ScreenHeader
+import com.studydesk.android.ui.components.*
 import com.studydesk.android.ui.student.StudentBody
 import com.studydesk.android.ui.student.checklist.SubjectPicker
 import com.studydesk.android.ui.student.checklist.dueLabel
 import com.studydesk.android.ui.student.dashboard.StudentViewModel
 import com.studydesk.android.ui.theme.ScreenGutter
+import com.studydesk.android.ui.theme.LocalStudyPalette
+import com.studydesk.android.ui.theme.SmallGap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -67,6 +69,7 @@ internal fun rememberClassroomConnect(model: StudentViewModel): () -> Unit {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ClassroomStatusCard(
     model: StudentViewModel, hasTimetableSubjects: Boolean, onConnect: () -> Unit, onCourses: () -> Unit,
@@ -87,12 +90,17 @@ internal fun ClassroomStatusCard(
         status.connected -> R.string.classroom_connected
         else -> R.string.classroom_disconnected
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.google_classroom), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
-            status.lastSuccess?.let { Text(stringResource(R.string.classroom_last_sync, dueLabel(it)),
-                style = MaterialTheme.typography.bodySmall) }
+    StudyCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(SmallGap)) {
+            StudyRow(
+                stringResource(R.string.google_classroom),
+                leading = { StudyIcon(R.drawable.dashboard_classes) },
+                trailing = if (status.connected) {
+                    { StudyStatus(stringResource(R.string.classroom_connected), LocalStudyPalette.current.success) }
+                } else null,
+            )
+            if (message != R.string.classroom_connected) StudyMuted(stringResource(message))
+            status.lastSuccess?.let { StudyMuted(stringResource(R.string.classroom_last_sync, dueLabel(it))) }
             val issue = when (status.issue) {
                 ClassroomIssue.Offline -> R.string.classroom_offline
                 ClassroomIssue.Consent -> R.string.classroom_consent_cancelled
@@ -101,28 +109,26 @@ internal fun ClassroomStatusCard(
                 ClassroomIssue.Error -> R.string.classroom_sync_error
                 else -> null
             }
-            if (!busy) issue?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+            if (!busy) issue?.let { StudyMuted(stringResource(it)) }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (!status.connected || reconnect) {
-                Button(onConnect, enabled = !busy) {
-                    Text(stringResource(if (reconnect || status.accountId != null) R.string.classroom_reconnect else R.string.classroom_connect))
-                }
+                StudyPill(
+                    stringResource(if (reconnect || status.accountId != null) R.string.classroom_reconnect else R.string.classroom_connect),
+                    onConnect, enabled = !busy,
+                )
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton(model::refreshClassroom, enabled = !busy) {
-                        Text(stringResource(R.string.classroom_refresh))
-                    }
-                    TextButton(model::disconnectClassroom, enabled = !busy) {
-                        Text(stringResource(R.string.classroom_disconnect))
-                    }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(SmallGap)) {
+                    StudyPill(stringResource(R.string.classroom_refresh), model::refreshClassroom, enabled = !busy)
+                    StudyPill(stringResource(R.string.classroom_disconnect), model::disconnectClassroom,
+                        style = PillStyle.Ghost, enabled = !busy)
                 }
             }
             if (status.accountId != null) {
-                TextButton(onSelectCourses, enabled = !busy) {
-                    Text(stringResource(R.string.classroom_choose_courses))
-                }
+                StudyPill(stringResource(R.string.classroom_choose_courses), onSelectCourses,
+                    style = PillStyle.Tonal, enabled = !busy)
                 if (hasTimetableSubjects) {
-                    TextButton(onCourses) { Text(stringResource(R.string.manage_classroom_courses, courses.size)) }
+                    StudyPill(stringResource(R.string.manage_classroom_courses, courses.size), onCourses,
+                        style = PillStyle.Ghost)
                 }
             }
         }

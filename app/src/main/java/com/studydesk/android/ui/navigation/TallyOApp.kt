@@ -21,10 +21,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.studydesk.android.R
+import com.studydesk.android.ui.student.checklist.TaskEditor
+import com.studydesk.android.ui.student.dashboard.StudentUiState
+import com.studydesk.android.ui.theme.StudyMotionMillis
 import com.studydesk.android.ui.student.dashboard.StudentViewModel
 import com.studydesk.android.ui.student.profile.rememberClassroomConnect
 
-internal const val RoleTransitionMillis = 140
+internal const val RoleTransitionMillis = StudyMotionMillis
 
 @Composable
 internal fun TallyOApp(
@@ -65,6 +68,10 @@ internal fun TallyOApp(
     }
     val entry by navigator.currentBackStackEntryAsState()
     val tab = entry?.destination.studentTab()
+    val editingTask = rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(entry?.destination) {
+        if (entry != null && tab == null) editingTask.value = false
+    }
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val coursePrompt = classroom.accountId.takeIf { classroom.connected && classroom.needsCourseConfirmation }
         ?.let { "$it/${classroom.courseConfirmationRequest}" }
@@ -104,7 +111,7 @@ internal fun TallyOApp(
         snackbarHost = { SnackbarHost(snackbars) },
         bottomBar = {
             if (!keyboardOpen && tab != null) {
-                RoleTabBar(StudentTab.entries, tab, navigator::openStudentTab)
+                RoleTabBar(StudentTab.entries, tab, navigator::openStudentTab) { editingTask.value = true }
             }
         },
     ) { padding ->
@@ -113,7 +120,17 @@ internal fun TallyOApp(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None },
         ) {
-            studentNavigation(navigator, model, connect)
+            studentNavigation(navigator, model, connect, editingTask)
+        }
+    }
+    if (editingTask.value && tab != null && tab != StudentTab.CHECKLIST) {
+        val state by model.state.collectAsStateWithLifecycle()
+        (state as? StudentUiState.Ready)?.let { ready ->
+            TaskEditor(
+                null, ready.data.classes, null, model,
+                onDismiss = { editingTask.value = false },
+                onSaved = { editingTask.value = false },
+            )
         }
     }
 }

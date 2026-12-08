@@ -1,7 +1,7 @@
 package com.studydesk.android.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,9 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,8 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,36 +41,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.studydesk.android.R
-import com.studydesk.android.ui.theme.CardWhite
-import com.studydesk.android.ui.theme.DashboardBackground
-import com.studydesk.android.ui.theme.Ink
-import com.studydesk.android.ui.theme.WeeklyScheduleCardOutline
-import com.studydesk.android.ui.theme.WeeklyScheduleCardTitle
+import com.studydesk.android.ui.theme.ScreenGutter
+import com.studydesk.android.ui.theme.SmallGap
+import com.studydesk.android.ui.theme.StudyPillShape
 import com.studydesk.android.ui.theme.WeeklyScheduleLabel
-import com.studydesk.android.ui.theme.WeeklyScheduleMetadata
-import com.studydesk.android.ui.theme.WeeklyScheduleSelected
-import com.studydesk.android.ui.theme.WeeklyScheduleTabOutline
-import com.studydesk.android.ui.theme.WeeklyScheduleTabText
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
-
-private val ScheduleShape = RoundedCornerShape(9.dp)
-private val ScheduleSpacing = 18.dp
-private val ScheduleShadow = Color.Black.copy(alpha = 0.55f)
-
-@Composable
-internal fun WeeklyScheduleScaffold(
-    name: String?,
-    onBack: () -> Unit,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = { ScreenHeader(stringResource(R.string.classes), name, onBack) },
-        content = content,
-    )
-}
 
 @Composable
 internal fun WeeklySchedule(
@@ -96,20 +69,11 @@ internal fun WeeklySchedule(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(ScheduleSpacing),
+        contentPadding = PaddingValues(start = ScreenGutter, end = ScreenGutter, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(SmallGap),
     ) {
         item(key = "schedule-title") {
-            Box(Modifier.heightIn(min = 30.dp), contentAlignment = Alignment.CenterStart) {
-                Text(
-                    stringResource(R.string.weekly_schedule),
-                    Modifier.semantics { heading() },
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontSize = 20.sp,
-                    lineHeight = 30.sp,
-                )
-            }
+            StudySectionTitle(stringResource(R.string.weekly_schedule))
         }
         item(key = "schedule-days") {
             WeekdaySelector(selectedDay, onSelect = { selectedDay = it })
@@ -161,7 +125,7 @@ internal fun WeeklySchedule(
 private fun WeekdaySelector(selectedDay: DayOfWeek, onSelect: (DayOfWeek) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val days = DayOfWeek.entries
-        val tabWidth = ((maxWidth - 24.dp) / days.size).coerceAtMost(42.dp)
+        val tabWidth = ((maxWidth - 12.dp) / days.size).coerceAtMost(48.dp)
         val locale = Locale.getDefault()
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
@@ -172,15 +136,14 @@ private fun WeekdaySelector(selectedDay: DayOfWeek, onSelect: (DayOfWeek) -> Uni
                 val selected = day == selectedDay
                 val colors = MaterialTheme.colorScheme
                 Box(
-                    modifier = Modifier.width(tabWidth).heightIn(min = 48.dp).clip(ScheduleShape)
+                    modifier = Modifier.width(tabWidth).heightIn(min = 48.dp).clip(StudyPillShape)
                         .background(if (selected) colors.primary else colors.surface)
-                        .border(1.dp, if (selected) colors.primary else colors.outlineVariant, ScheduleShape)
                         .selectable(selected, role = Role.Tab, onClick = { onSelect(day) })
                         .semantics { contentDescription = day.displayDay() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        day.getDisplayName(TextStyle.SHORT, locale).uppercase(locale),
+                        day.getDisplayName(TextStyle.SHORT, locale),
                         color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
                         style = WeeklyScheduleLabel,
                         fontSize = 11.sp,
@@ -196,20 +159,14 @@ private fun WeekdaySelector(selectedDay: DayOfWeek, onSelect: (DayOfWeek) -> Uni
 private fun WeeklyScheduleCard(
     title: String, subtitle: String, onClick: (() -> Unit)?, content: @Composable () -> Unit,
 ) {
-    TallyCard(
-        modifier = Modifier.fillMaxWidth()
-            .shadow(2.dp, ScheduleShape, ambientColor = ScheduleShadow, spotColor = ScheduleShadow),
-        border = MaterialTheme.colorScheme.outlineVariant,
-        onClick = onClick,
-        elevation = 0.dp,
-        shape = ScheduleShape,
-    ) {
+    StudyCard {
         Column(
-            Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(horizontal = 17.dp, vertical = 15.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
+            (if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+                .fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(SmallGap),
         ) {
-            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, lineHeight = 27.sp)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = WeeklyScheduleLabel, fontSize = 13.sp, lineHeight = 16.sp)
+            StudyRow(title, leading = { StudyIcon(R.drawable.study_calendar_icon) })
+            StudyMuted(subtitle)
             content()
         }
     }

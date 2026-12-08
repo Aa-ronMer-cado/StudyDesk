@@ -1,13 +1,18 @@
 package com.studydesk.android
 
 import com.studydesk.android.data.classroom.ClassroomDate
+import com.studydesk.android.data.classroom.ClassroomIssue
 import com.studydesk.android.data.classroom.ClassroomStatus
 import com.studydesk.android.data.classroom.ClassroomTime
 import com.studydesk.android.data.classroom.classroomDeadline
 import com.studydesk.android.data.classroom.isInsufficientClassroomScope
+import com.studydesk.android.data.local.LinkedCourse
 import com.studydesk.android.reminders.nextClassReminder
 import com.studydesk.android.reminders.taskReminder
 import com.studydesk.android.ui.student.googleLink
+import com.studydesk.android.ui.student.checklist.TaskStatus
+import com.studydesk.android.ui.student.checklist.taskStatus
+import com.studydesk.android.ui.student.classes.trackedClassroomCourses
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
@@ -18,6 +23,33 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 class StudyDeskRulesTest {
+    @Test
+    fun classesReflectTheCurrentAccountsSavedSelectionEvenOffline() {
+        val current = LinkedCourse("student", "current", "Computing", "Current term", null, null)
+        val older = current.copy(courseId = "older", section = "Previous term")
+        val courses = listOf(current.copy(accountId = "other"), current, older)
+        val saved = ClassroomStatus(
+            accountId = "student", connected = true, issue = ClassroomIssue.Offline, trackedCourseIds = setOf("current"),
+        )
+
+        assertEquals(listOf(current), trackedClassroomCourses(courses, saved))
+        assertEquals(listOf(older), trackedClassroomCourses(courses, saved.copy(trackedCourseIds = setOf("older"))))
+        assertTrue(trackedClassroomCourses(courses, saved.copy(trackedCourseIds = emptySet())).isEmpty())
+        assertTrue(trackedClassroomCourses(courses, saved.copy(trackedCourseIds = null)).isEmpty())
+    }
+
+    @Test
+    fun checklistBadgesDistinguishCompletedOverdueAndUpcomingTasks() {
+        val now = 1_000_000L
+        val tomorrow = now + 86_400_000L
+        assertEquals(TaskStatus.Completed, taskStatus(true, now - 1, now))
+        assertEquals(TaskStatus.Overdue, taskStatus(false, now - 1, now))
+        assertEquals(TaskStatus.DueSoon, taskStatus(false, now, now))
+        assertEquals(TaskStatus.DueSoon, taskStatus(false, tomorrow, now))
+        assertEquals(TaskStatus.Pending, taskStatus(false, tomorrow + 1, now))
+        assertEquals(TaskStatus.Pending, taskStatus(false, null, now))
+    }
+
     @Test
     fun firstClassroomSyncRequiresAnExplicitSelectionEvenWhenItIsEmpty() {
         val firstConnection = ClassroomStatus(accountId = "student", connected = true)

@@ -117,7 +117,10 @@ internal fun ProfileAvatar(
     } else if (fallback != null) {
         Art(fallback, modifier, scale = ContentScale.Crop)
     } else {
-        Art(R.drawable.student_outline, modifier.padding(size * 0.3f), stringResource(R.string.no_profile_picture))
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.student_outline), stringResource(R.string.no_profile_picture),
+                Modifier.size(size * .46f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

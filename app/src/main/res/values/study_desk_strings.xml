@@ -1,4 +1,15 @@
 <resources>
+    <plurals name="study_classes_today">
+        <item quantity="one">%d class today</item>
+        <item quantity="other">%d classes today</item>
+    </plurals>
+    <string name="study_today_compact">%d today</string>
+    <string name="timetable">Timetable</string>
+    <string name="view_timetable">View timetable</string>
+    <string name="more_actions">More actions</string>
+    <string name="connect_google_classroom">Connect Google Classroom</string>
+    <string name="task_due_soon">Due soon</string>
+    <string name="task_overdue">Overdue</string>
     <string name="checklist">Checklist</string>
     <string name="add_task">Add task</string>
     <string name="no_due_date">No due date</string>
@@ -45,7 +56,7 @@
     <string name="classroom_connected">Connected</string>
     <string name="classroom_course_confirmation_needed">Confirm which classes to track before syncing assignments.</string>
     <string name="classroom_choose_courses">Choose classes to track</string>
-    <string name="classroom_choose_courses_description">The classes you choose supply Classroom assignments for your checklist and assignment reminders.</string>
+    <string name="classroom_choose_courses_description">The classes you choose appear in the Classes tab and supply Classroom assignments for your checklist and assignment reminders.</string>
     <string name="classroom_save_course_selection">Save selection</string>
     <string name="classroom_disconnected">Not connected</string>
     <string name="classroom_last_sync">Last synced %1$s</string>
@@ -61,6 +72,8 @@
     <string name="manage_classroom_courses">Manage courses (%1$d)</string>
     <string name="course_links">Link Classroom courses</string>
     <string name="no_classroom_courses">No active enrolled Classroom courses are saved yet.</string>
+    <string name="no_tracked_classroom_courses">Choose classes to track in Classroom settings.</string>
+    <string name="no_available_tracked_classroom_courses">None of your tracked Classroom classes are available yet.</string>
     <string name="course_not_linked">No timetable subject linked</string>
     <string name="class_reminders">Class reminders</string>
     <string name="task_reminders">Assignment reminders</string>

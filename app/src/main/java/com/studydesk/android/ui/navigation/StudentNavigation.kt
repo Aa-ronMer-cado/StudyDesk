@@ -3,6 +3,7 @@ package com.studydesk.android.ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.MutableState
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -63,6 +64,7 @@ internal fun NavGraphBuilder.studentNavigation(
     navigator: NavHostController,
     model: StudentViewModel,
     onConnect: () -> Unit,
+    editingTask: MutableState<Boolean>,
 ) {
     val back: () -> Unit = { navigator.popBackStack() }
     val onSubject: (Long) -> Unit = { navigator.navigate(StudentClassDetails(it)) }
@@ -85,12 +87,17 @@ internal fun NavGraphBuilder.studentNavigation(
                 onReminders = onReminders,
                 onSubject = onSubject,
                 onTask = onTask,
+                onAddTask = { editingTask.value = true },
+                onProfile = { navigator.openStudentTab(StudentTab.PROFILE) },
+                onConnect = onConnect,
             )
         }
         composable<StudentClasses> {
             StudentClassesScreen(model, back, onSubject) { navigator.openStudentTab(StudentTab.PROFILE) }
         }
-        composable<StudentChecklist> { ChecklistScreen(model, onTask) }
+        composable<StudentChecklist> {
+            ChecklistScreen(model, onTask, editingTask.value, onDismissEditor = { editingTask.value = false })
+        }
         composable<StudentProfile> {
             StudentProfileScreen(
                 model, onConnect,

@@ -3,20 +3,27 @@ package com.studydesk.android.ui.student.checklist
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -30,49 +37,44 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.studydesk.android.R
 import com.studydesk.android.data.local.StudyTask
 import com.studydesk.android.data.local.Subject
-import com.studydesk.android.ui.components.ScreenHeader
+import com.studydesk.android.ui.components.*
 import com.studydesk.android.ui.student.StudentBody
 import com.studydesk.android.ui.student.dashboard.StudentViewModel
 import com.studydesk.android.ui.student.googleLink
 import com.studydesk.android.ui.student.openLink
-import com.studydesk.android.ui.theme.ScreenGutter
-import java.time.DayOfWeek
+import com.studydesk.android.ui.theme.*
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
-internal fun ChecklistScreen(model: StudentViewModel, onTask: (String) -> Unit) {
+internal fun ChecklistScreen(
+    model: StudentViewModel, onTask: (String) -> Unit, editing: Boolean, onDismissEditor: () -> Unit,
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val tasks by model.tasks.collectAsStateWithLifecycle()
     val today = LocalDate.now()
     var selectedDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     var monthStart by rememberSaveable { mutableLongStateOf(today.withDayOfMonth(1).toEpochDay()) }
     var undated by rememberSaveable { mutableStateOf(false) }
-    var editing by rememberSaveable { mutableStateOf(false) }
     val selected = LocalDate.ofEpochDay(selectedDay)
     val month = YearMonth.from(LocalDate.ofEpochDay(monthStart))
     val days = tasks.groupBy { it.dueAt?.let(::localDueDate) }
     val selectedTasks = days[selected.takeUnless { undated }].orEmpty()
 
-    Scaffold(topBar = {
-        ScreenHeader(
-            stringResource(R.string.checklist),
-            trailing = { TextButton({ editing = true }) { Text(stringResource(R.string.add_task)) } },
-        )
-    }) { padding ->
+    Scaffold(topBar = { StudyPageHeading(stringResource(R.string.checklist)) }) { padding ->
         StudentBody(Modifier.padding(padding), state, model::retry) { ready ->
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = ScreenGutter, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = ScreenGutter, end = ScreenGutter, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(SmallGap),
             ) {
                 item {
-                    TaskCalendar(month, selected.takeUnless { undated }, today, days.keys.filterNotNull().toSet(),
+                    StudyCalendar(month, selected.takeUnless { undated }, today, days.keys.filterNotNull().toSet(),
                         onMonth = {
                             val first = it.atDay(1)
                             monthStart = first.toEpochDay()
@@ -87,19 +89,30 @@ internal fun ChecklistScreen(model: StudentViewModel, onTask: (String) -> Unit) 
                         selected = undated,
                         onClick = { undated = !undated },
                         label = { Text(stringResource(R.string.no_due_date)) },
+                        shape = StudyPillShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                     )
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        StudySectionTitle(
                             if (undated) stringResource(R.string.no_due_date)
                             else selected.format(DateTimeFormatter.ofPattern("EEE, MMM d")),
-                            Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                            Modifier.weight(1f),
                         )
-                        Text(pluralStringResource(R.plurals.study_task_count, selectedTasks.size, selectedTasks.size),
-                            style = MaterialTheme.typography.labelMedium)
+                        StudyMuted(pluralStringResource(R.plurals.study_task_count, selectedTasks.size, selectedTasks.size))
                     }
                 }
                 if (selectedTasks.isEmpty()) {
-                    item { Text(stringResource(R.string.no_tasks_for_date), Modifier.padding(vertical = 12.dp)) }
+                    item {
+                        StudyCard {
+                            StudyRow(
+                                stringResource(R.string.no_tasks_for_date), Modifier.padding(16.dp),
+                                leading = { StudyIcon(R.drawable.study_checklist_icon) },
+                            )
+                        }
+                    }
                 }
                 items(selectedTasks, key = StudyTask::id) { task ->
                     StudyTaskRow(task, onOpen = { onTask(task.id) }, onChecked = { model.completeTask(task, it) })
@@ -107,99 +120,100 @@ internal fun ChecklistScreen(model: StudentViewModel, onTask: (String) -> Unit) 
             }
             if (editing) TaskEditor(
                 null, ready.data.classes, selected.takeUnless { undated }, model,
-                onDismiss = { editing = false },
+                onDismiss = onDismissEditor,
                 onSaved = { deadline ->
                     undated = deadline == null
                     deadline?.let(::localDueDate)?.let {
                         selectedDay = it.toEpochDay()
                         monthStart = it.withDayOfMonth(1).toEpochDay()
                     }
-                    editing = false
+                    onDismissEditor()
                 },
             )
         }
     }
 }
 
+internal enum class TaskStatus { Completed, Overdue, DueSoon, Pending }
+
+internal fun taskStatus(completed: Boolean, dueAt: Long?, now: Long): TaskStatus = when {
+    completed -> TaskStatus.Completed
+    dueAt != null && dueAt < now -> TaskStatus.Overdue
+    dueAt != null && dueAt - now <= Duration.ofDays(1).toMillis() -> TaskStatus.DueSoon
+    else -> TaskStatus.Pending
+}
+
 @Composable
-private fun TaskCalendar(
-    month: YearMonth, selected: LocalDate?, today: LocalDate, daysWithTasks: Set<LocalDate>,
-    onMonth: (YearMonth) -> Unit, onDay: (LocalDate) -> Unit,
+internal fun StudyTaskRow(
+    task: StudyTask, onOpen: () -> Unit, onChecked: (Boolean) -> Unit, deadlineChip: Boolean = false,
 ) {
-    val first = month.atDay(1)
-    val offset = first.dayOfWeek.value % 7
     val colors = MaterialTheme.colorScheme
-    Column {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ onMonth(month.minusMonths(1)) }) {
-                Icon(painterResource(R.drawable.arrow_back), stringResource(R.string.previous_month))
-            }
-            Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy")), Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            IconButton({ onMonth(month.plusMonths(1)) }) {
-                Icon(painterResource(R.drawable.chevron_right), stringResource(R.string.next_month))
-            }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            for (index in 0..6) {
-                val day = DayOfWeek.of(if (index == 0) 7 else index)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault()), style = MaterialTheme.typography.labelSmall)
+    val palette = LocalStudyPalette.current
+    val status = taskStatus(task.completed, task.dueAt, System.currentTimeMillis())
+    val (statusLabel, tint) = when (status) {
+        TaskStatus.Completed -> R.string.task_complete to palette.success
+        TaskStatus.Overdue -> R.string.task_overdue to colors.error
+        TaskStatus.DueSoon -> R.string.task_due_soon to palette.pending
+        TaskStatus.Pending -> R.string.task_incomplete to colors.onSurfaceVariant
+    }
+    val date = task.dueAt?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()) }
+    val time = date?.let { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(it) }
+    val chip = if (deadlineChip && date != null) date.format(DateTimeFormatter.ofPattern("MMM d"))
+        else stringResource(statusLabel)
+    val metadata = listOfNotNull(task.subjectName.takeIf(String::isNotBlank), time).joinToString(" · ")
+    val titleColor by animateColorAsState(
+        if (task.completed) colors.onSurfaceVariant else colors.onSurface,
+        tween(StudyMotionMillis, easing = LinearOutSlowInEasing), label = "task title",
+    )
+    StudyCard {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TaskCheckbox(
+                task.completed,
+                stringResource(if (task.completed) R.string.mark_task_incomplete else R.string.mark_task_complete, task.title),
+                onChecked,
+            )
+            Row(
+                Modifier.weight(1f).heightIn(min = 64.dp).clickable(onClick = onOpen)
+                    .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SmallGap),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(task.title, style = MaterialTheme.typography.titleSmall, color = titleColor,
+                        textDecoration = if (task.completed) TextDecoration.LineThrough else null)
+                    if (metadata.isNotEmpty()) StudyMuted(metadata)
                 }
-            }
-        }
-        val rows = (offset + month.lengthOfMonth() + 6) / 7
-        repeat(rows) { row ->
-            Row(Modifier.fillMaxWidth()) {
-                repeat(7) { col ->
-                    val dayOfMonth = row * 7 + col - offset + 1
-                    if (dayOfMonth in 1..month.lengthOfMonth()) {
-                        val date = month.atDay(dayOfMonth)
-                        val active = date == selected
-                        val hasTasks = date in daysWithTasks
-                        val label = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) +
-                            if (hasTasks) stringResource(R.string.calendar_has_tasks) else ""
-                        Column(
-                            Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape)
-                                .selectable(active, role = Role.Button) { onDay(date) }
-                                .semantics { contentDescription = label },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Box(Modifier.size(30.dp).background(
-                                when {
-                                    active -> colors.primary
-                                    date == today -> colors.primaryContainer
-                                    else -> androidx.compose.ui.graphics.Color.Transparent
-                                }, CircleShape,
-                            ), contentAlignment = Alignment.Center) {
-                                Text(dayOfMonth.toString(),
-                                    color = if (active) colors.onPrimary else colors.onSurface,
-                                    style = MaterialTheme.typography.labelLarge)
-                            }
-                            Spacer(Modifier.size(4.dp).background(
-                                if (hasTasks) colors.primary else androidx.compose.ui.graphics.Color.Transparent, CircleShape))
-                        }
-                    } else Spacer(Modifier.weight(1f))
-                }
+                Box(Modifier.widthIn(max = 112.dp)) { StudyStatus(chip, tint) }
             }
         }
     }
 }
 
 @Composable
-internal fun StudyTaskRow(task: StudyTask, onOpen: () -> Unit, onChecked: (Boolean) -> Unit) {
-    val label = stringResource(if (task.completed) R.string.mark_task_incomplete else R.string.mark_task_complete, task.title)
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(task.completed, onChecked, Modifier.semantics { contentDescription = label })
-            Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
-                Text(task.title, style = MaterialTheme.typography.titleSmall,
-                    textDecoration = if (task.completed) TextDecoration.LineThrough else null)
-                Text(listOfNotNull(task.subjectName.takeIf(String::isNotBlank), dueLabel(task.dueAt)).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+private fun TaskCheckbox(checked: Boolean, label: String, onChecked: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val success = LocalStudyPalette.current.success
+    val fill by animateColorAsState(
+        if (checked) success else Color.Transparent,
+        tween(StudyMotionMillis, easing = LinearOutSlowInEasing), label = "task completion fill",
+    )
+    val mark by animateFloatAsState(
+        if (checked) 1f else 0f, tween(StudyMotionMillis, easing = LinearOutSlowInEasing),
+        label = "task completion check",
+    )
+    Box(
+        Modifier.size(TouchTarget).clip(StudyPillShape)
+            .toggleable(checked, role = Role.Checkbox, onValueChange = onChecked)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(24.dp).background(fill, StudyPillShape)
+                .border(1.dp, if (checked) success else colors.outline, StudyPillShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.study_check_icon), null, Modifier.size(16.dp).alpha(mark),
+                tint = colors.background)
         }
     }
 }
@@ -255,7 +269,7 @@ internal fun TaskDetailsScreen(model: StudentViewModel, id: String, onBack: () -
 }
 
 @Composable
-private fun TaskEditor(
+internal fun TaskEditor(
     task: StudyTask?,
     subjects: List<Subject>,
     date: LocalDate?,
